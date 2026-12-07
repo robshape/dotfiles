@@ -112,7 +112,7 @@ export default function (pi: ExtensionAPI) {
 		if (bad === undefined) return undefined;
 		return {
 			block: true,
-			reason: `"${bad}" is outside the allowed area. This access is not permitted. Do not retry it or try alternatives (shell tricks, symlinks, env vars, encoding) to bypass the restriction. Continue using only the working directory and: ${RW_DIRS.join(", ")}.`,
+			reason: `"${bad}" is outside the allowed area. This access is not permitted. Do not retry it or try alternatives (shell tricks, symlinks, env vars, encoding) to bypass the restriction. Continue using only the working directory and: ${RW_DIRS.join(", ")}. Read-only (via tools, not shell): ${RO_DIRS.join(", ")}.`,
 		};
 	});
 }

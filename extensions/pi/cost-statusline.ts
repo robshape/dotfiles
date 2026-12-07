@@ -34,6 +34,7 @@ const OPENROUTER_CREDITS_URL = "https://openrouter.ai/api/v1/credits";
 interface CostEntry {
 	cost: number;
 	cached?: boolean;
+	ms?: number;
 }
 
 /** Real usage captured from a provider's raw stream, awaiting its message. */
@@ -51,6 +52,9 @@ interface Balance {
 let sessionCost = 0;
 let lastPromptCost = 0;
 let promptCost = 0;
+let sessionMs = 0;
+let lastPromptMs = 0;
+let promptStart = 0;
 // Assistant messages in the current prompt; > 0 means the prompt made a call.
 let promptCalls = 0;
 let rawUsage: RawUsage | undefined;
@@ -80,6 +84,11 @@ function usd(value: number, decimals?: number): string {
 	return `$${value.toFixed(places)}`;
 }
 
+function duration(ms: number): string {
+	const sec = Math.round(ms / 1000);
+	return sec < 60 ? `${sec}sec` : `${Math.round(sec / 60)}min`;
+}
+
 type Ctx = Parameters<Parameters<ExtensionAPI["on"]>[1]>[1];
 
 function render(ctx: Ctx): void {
@@ -90,8 +99,8 @@ function render(ctx: Ctx): void {
 	// A cached prompt costs nothing; say so rather than looking like a failure.
 	const cacheTag = lastPromptCached && lastPromptCost === 0 ? dim(" (cached)") : "";
 	const parts = [
-		`${dim("turn")} ${theme.fg("accent", usd(lastPromptCost))}${cacheTag}`,
-		`${dim("session")} ${theme.fg("accent", usd(sessionCost))}`,
+		`${dim("turn")} ${theme.fg("accent", usd(lastPromptCost))}${cacheTag}${dim(` (${duration(lastPromptMs)})`)}`,
+		`${dim("session")} ${theme.fg("accent", usd(sessionCost))}${dim(` (${duration(sessionMs)})`)}`,
 	];
 
 	if (balance) {
@@ -151,6 +160,8 @@ function rebuild(ctx: Ctx): void {
 	let sum = 0;
 	let last = 0;
 	let lastCached = false;
+	let ms = 0;
+	let lastMs = 0;
 	for (const entry of ctx.sessionManager.getBranch()) {
 		if (entry.type !== "custom" || entry.customType !== ENTRY_TYPE) continue;
 		const data = entry.data as CostEntry | undefined;
@@ -158,8 +169,12 @@ function rebuild(ctx: Ctx): void {
 			sum += data.cost;
 			last = data.cost;
 			lastCached = data.cached === true;
+			lastMs = data.ms ?? 0;
+			ms += lastMs;
 		}
 	}
+	sessionMs = ms;
+	lastPromptMs = lastMs;
 	sessionCost = sum;
 	lastPromptCost = last;
 	lastPromptCached = lastCached;
@@ -195,6 +210,7 @@ export default function (pi: ExtensionAPI) {
 	pi.on("agent_start", () => {
 		promptCost = 0;
 		promptCalls = 0;
+		promptStart = Date.now();
 		rawUsage = undefined;
 		promptCacheHit = undefined;
 	});
@@ -247,8 +263,10 @@ export default function (pi: ExtensionAPI) {
 			lastPromptCost = promptCost;
 			lastPromptCached = promptCost === 0 && promptCacheHit === true;
 			sessionCost += promptCost;
+			lastPromptMs = Date.now() - promptStart;
+			sessionMs += lastPromptMs;
 			// Branch-scoped and invisible to the model; survives resume.
-			pi.appendEntry<CostEntry>(ENTRY_TYPE, { cost: promptCost, cached: lastPromptCached });
+			pi.appendEntry<CostEntry>(ENTRY_TYPE, { cost: promptCost, cached: lastPromptCached, ms: lastPromptMs });
 		}
 		render(ctx);
 		void refreshBalance(ctx);

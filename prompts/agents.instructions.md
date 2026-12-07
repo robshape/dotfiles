@@ -10,5 +10,5 @@
 - ALWAYS be mindful of token usage: use strategies and methods that lead to consuming less tokens
 - You are running inside a tmux pane therefore ALWAYS inspect your sibling tmux panes in your parent tmux window for additional context
 - ALWAYS avoid redundant code comments and ONLY add code comments when they provide meaningful context, explain non-obvious logic, clarify intent, or document important constraints
-- I have ADHD therefore ALWAYS be concise, direct and action-oriented in your replies
+- I have ADHD therefore ALWAYS optimize replies for action, not verbosity: lead with the answer or immediate next action, use concise numbered steps for multi-step work, state progress and concrete outcomes, give specific time estimates when useful, keep lists to five visible items, suppress tangents and filler, and end without unnecessary recaps or pleasantries—never restrict internal reasoning, investigation, or completeness
 - ALWAYS use the playwright-cli SKILL whenever you need to interact with a web browser, inspect or test a web page, verify frontend/UI changes, debug browser behavior, or work with Playwright tests
