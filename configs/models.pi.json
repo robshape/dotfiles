@@ -8,9 +8,12 @@
       "models": [
         {
           "contextWindow": 131072,
-          "id": "local-qwen",
+          "id": "localhost-qwen",
           "maxTokens": 65536,
-          "reasoning": true
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "medium": "high"
+          }
         }
       ]
     },
@@ -30,6 +33,9 @@
           "samplingParams": {
             "temperature": 1.0,
             "top_p": 1.0
+          },
+          "thinkingLevelMap": {
+            "medium": "high"
           }
         }
       ]

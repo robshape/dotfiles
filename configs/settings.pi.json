@@ -2,7 +2,7 @@
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultModel": "@preset/shapeless-coder",
   "defaultProvider": "openrouter",
-  "defaultThinkingLevel": "high",
+  "defaultThinkingLevel": "medium",
   "defaultTools": [
     "+codemode",
     "+tool_search"
@@ -21,6 +21,12 @@
     "npm:pi-web-access"
   ],
   "subagents": {
+    "agentOverrides": {
+      "scout": {
+        "defaultProvider": "localhost",
+        "model": "localhost-qwen"
+      }
+    },
     "defaultModel": "@preset/shapeless-coder",
     "defaultProvider": "openrouter"
   },
